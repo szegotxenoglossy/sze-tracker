@@ -22,11 +22,21 @@
         <button type="button" class="tab-btn" data-tab="todo" id="tab-btn-todo">✅ To-Do</button>
       </nav>
 
-      <div class="lang-switch">
-        <button type="button" id="lang-id" class="lang-btn active">ID</button>
-        <button type="button" id="lang-en" class="lang-btn">EN</button>
+        <div class="top-right-actions">
+        <div id="auth-area" class="auth-area">
+          <button type="button" id="login-btn" class="auth-btn">Sign in with Google</button>
+          <div id="user-info" class="user-info" hidden>
+            <img id="user-photo" class="user-photo" src="" alt="" />
+            <span id="user-name" class="user-name"></span>
+            <button type="button" id="logout-btn" class="auth-btn logout">Logout</button>
+          </div>
+        </div>
+        <div class="lang-switch">
+          <button type="button" id="lang-id" class="lang-btn active">ID</button>
+          <button type="button" id="lang-en" class="lang-btn">EN</button>
+        </div>
       </div>
-    </div>
+
 
     <!-- ==================== TAB 1: MOVIES ==================== -->
     <section id="tab-movies" class="tab-panel active">
@@ -221,6 +231,11 @@
 
   <!-- Watermark -->
   <div class="watermark">szegotxenoglossy</div>
+
+    <!-- Firebase SDK (Compat CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <script src="script.js"></script>
 </body>

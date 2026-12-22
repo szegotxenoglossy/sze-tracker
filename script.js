@@ -1,3 +1,94 @@
+// ==================== FIREBASE SETUP ====================
+const firebaseConfig = {
+  apiKey: "AIzaSyDZw_xqiWC3uDwnrmVe2jRJwHHzb2zdIXs",
+  authDomain: "sze-tracker.firebaseapp.com",
+  projectId: "sze-tracker",
+  storageBucket: "sze-tracker.firebasestorage.app",
+  messagingSenderId: "1074609826367",
+  appId: "1:1074609826367:web:de0e1df1810f8dc2bc668a",
+  measurementId: "G-R1T6671S3R"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const googleProvider = new firebase.auth.GoogleAuthProvider();
+
+let currentUser = null;
+
+async function syncToCloud() {
+  if (!currentUser) return;
+  try {
+    await db.collection('users').doc(currentUser.uid).set({
+      movies,
+      books,
+      todos,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (err) {
+    console.error('Gagal sync ke Firebase:', err);
+  }
+}
+
+async function loadFromCloud(uid) {
+  try {
+    const doc = await db.collection('users').doc(uid).get();
+    if (doc.exists) {
+      const data = doc.data();
+      if (Array.isArray(data.movies)) movies = data.movies;
+      if (Array.isArray(data.books)) books = data.books;
+      if (Array.isArray(data.todos)) todos = data.todos;
+      localStorage.setItem('watchedMovies', JSON.stringify(movies));
+      localStorage.setItem('trackedBooks', JSON.stringify(books));
+      localStorage.setItem('trackedTodos', JSON.stringify(todos));
+      renderMovies();
+      renderBooks();
+      renderTodos();
+    } else {
+      // Upload data lokal pertama kali saat user baru login
+      await syncToCloud();
+    }
+  } catch (err) {
+    console.error('Gagal mengambil data dari Firebase:', err);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const loginBtn = document.getElementById('login-btn');
+  const logoutBtn = document.getElementById('logout-btn');
+  const userInfo = document.getElementById('user-info');
+  const userPhoto = document.getElementById('user-photo');
+  const userName = document.getElementById('user-name');
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', () => {
+      auth.signInWithPopup(googleProvider).catch((err) => {
+        alert('Gagal login: ' + err.message);
+      });
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      auth.signOut();
+    });
+  }
+
+  auth.onAuthStateChanged((user) => {
+    currentUser = user;
+    if (user) {
+      loginBtn.hidden = true;
+      userInfo.hidden = false;
+      userPhoto.src = user.photoURL || '';
+      userName.textContent = user.displayName ? user.displayName.split(' ')[0] : 'User';
+      loadFromCloud(user.uid);
+    } else {
+      loginBtn.hidden = false;
+      userInfo.hidden = true;
+    }
+  });
+});
+
 // ==================== GLOBAL STATE & I18N ====================
 let currentLang = localStorage.getItem('movieTrackerLang') || 'id';
 let activeTab = localStorage.getItem('personalTrackerTab') || 'movies';
@@ -218,6 +309,7 @@ let movies = JSON.parse(localStorage.getItem('watchedMovies')) || [];
 
 function saveMovies() {
   localStorage.setItem('watchedMovies', JSON.stringify(movies));
+  syncToCloud();
 }
 
 function getMovieGenres(movie) {
@@ -386,6 +478,7 @@ let books = JSON.parse(localStorage.getItem('trackedBooks')) || [];
 
 function saveBooks() {
   localStorage.setItem('trackedBooks', JSON.stringify(books));
+  syncToCloud();
 }
 
 function renderBooks() {
@@ -528,6 +621,7 @@ let todos = JSON.parse(localStorage.getItem('trackedTodos')) || [];
 
 function saveTodos() {
   localStorage.setItem('trackedTodos', JSON.stringify(todos));
+  syncToCloud();
 }
 
 function getGoogleCalendarUrl(item) {
@@ -743,3 +837,4 @@ langEnBtn.addEventListener('click', () => {
 // Init
 switchTab(activeTab);
 applyLanguage();
+

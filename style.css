@@ -684,3 +684,70 @@ textarea {
   background: var(--purple);
   color: #F5EFE6;
 }
+
+/* Auth / Login Google */
+.top-right-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.auth-area {
+  display: flex;
+  align-items: center;
+}
+
+.auth-btn {
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--purple-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-btn:hover {
+  background: var(--purple);
+  color: #F5EFE6;
+  border-color: var(--purple);
+}
+
+.auth-btn.logout {
+  color: var(--danger);
+}
+
+.auth-btn.logout:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.user-photo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--purple);
+}
+
+.user-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--purple-dark);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
